@@ -46,6 +46,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   high: vite 8.3.5 (from 8.2.2), undici 8.12.3 (from 8.11.2), zod 4.6.7
   (from 4.5.4), source-map-js 1.2.2 (from 1.2.1) and smol-toml 1.9.1 (from
   1.8.0). Docs only — the plugin and CLI crates are untouched. [#338]
+- Upgrade astro to 7.4.13 (from 7.4.2) in the docs lockfile to clear
+  GHSA-mh32-jxcr-mh9f (XSS through attribute injection in dynamic tag names)
+  and GHSA-r3h5-4585-7x3w (image endpoint reading a case-variant sibling of
+  the output directory). `@astrojs/starlight` 0.41.11 and sharp 0.35.6 come
+  with it. Docs only.
+- The CLI requires rmcp 3.9.0 or later (was 3.4.0), the first release
+  without RUSTSEC-2026-0462 (unbounded response buffering in Streamable HTTP
+  clients). The CLI only builds the stdio server, so it never ran the
+  affected client code.
 
 ## [0.8.1] - 2026-10-02
 
