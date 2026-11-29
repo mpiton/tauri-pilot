@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no `<body>` yet, as at app launch before the parser reaches it. The bridge
   observes the document instead of `document.body`, so the step polls until
   its own timeout. [#344]
+- The release workflow no longer restores the same cargo cache on every
+  release. Its key hashed `Cargo.lock`, which is gitignored, so the key was
+  constant; it now hashes the `Cargo.toml` files and carries the rustc build,
+  as CI's does. The cache also stops saving `~/.cargo/bin/`, whose stale
+  symlinks broke `cargo clippy` in CI (#94). [#342]
 
 ### Security
 
@@ -1691,4 +1696,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#332]: https://github.com/mpiton/tauri-pilot/issues/332
 [#338]: https://github.com/mpiton/tauri-pilot/pull/338
 [#340]: https://github.com/mpiton/tauri-pilot/issues/340
+[#342]: https://github.com/mpiton/tauri-pilot/issues/342
 [#344]: https://github.com/mpiton/tauri-pilot/issues/344
