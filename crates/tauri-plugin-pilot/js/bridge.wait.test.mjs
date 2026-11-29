@@ -21,7 +21,7 @@ const REAL_CONSOLE = {
   info: console.info.bind(console),
 };
 
-function loadBridge(query) {
+function loadBridge(query, body = {}) {
   // Object.assign would go through the previous bridge's console setter and
   // stack this load on top of it; redefining restores a native console.
   for (const level of Object.keys(REAL_CONSOLE)) {
@@ -38,13 +38,20 @@ function loadBridge(query) {
     querySelector(selector) {
       return typeof query === "function" ? query(selector) : query;
     },
-    body: {},
+    body,
   };
   globalThis.MutationObserver = class {
     constructor(cb) {
       observerCb = cb;
     }
-    observe() {}
+    // Like the real one, refuses a target that is not a node.
+    observe(target) {
+      if (target === null || typeof target !== "object") {
+        throw new TypeError(
+          "Argument 1 ('target') to MutationObserver.observe must be an instance of Node",
+        );
+      }
+    }
     disconnect() {}
   };
   function XMLHttpRequestStub() {}
@@ -99,6 +106,25 @@ test("wait reports found after the element is inserted", async () => {
   el = { tagName: "DIV" };
   fireMutation();
   assert.deepEqual(await pending, { found: true });
+});
+
+// At launch the bridge answers before the parser reaches <body>, so
+// `document.body` is null when the first `wait` arms its observer.
+test("wait keeps polling when the document has no <body> yet (#344)", async () => {
+  let el = null;
+  const { pilot, fireMutation } = loadBridge(() => el, null);
+  const pending = pilot.wait({ selector: "[data-testid='app-ready']", timeout: 1000 });
+  el = { tagName: "DIV" };
+  fireMutation();
+  assert.deepEqual(await pending, { found: true });
+});
+
+test("wait without a <body> still fails with its own timeout (#344)", async () => {
+  const { pilot } = loadBridge(null, null);
+  await assert.rejects(
+    () => pilot.wait({ selector: "#missing", timeout: 0 }),
+    /Timeout waiting for #missing/,
+  );
 });
 
 test("wait times out without a disappear suffix when the element never appears", async () => {

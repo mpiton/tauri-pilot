@@ -27,6 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Both crates drop `homepage` from their manifest: it repeated `repository`,
   which Cargo 1.100 warns about. [#340]
 
+### Fixed
+
+- `wait` no longer fails at once with `Argument 1 ('target') to
+  MutationObserver.observe must be an instance of Node` when the document has
+  no `<body>` yet, as at app launch before the parser reaches it. The bridge
+  observes the document instead of `document.body`, so the step polls until
+  its own timeout. [#344]
+
 ### Security
 
 - Upgrade the docs lockfile to clear 12 `npm audit` advisories, 7 of them
@@ -1683,3 +1691,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#332]: https://github.com/mpiton/tauri-pilot/issues/332
 [#338]: https://github.com/mpiton/tauri-pilot/pull/338
 [#340]: https://github.com/mpiton/tauri-pilot/issues/340
+[#344]: https://github.com/mpiton/tauri-pilot/issues/344

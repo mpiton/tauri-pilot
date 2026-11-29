@@ -2437,7 +2437,9 @@
         }
       });
 
-      observer.observe(document.body, {
+      // Observe the document, not `document.body`: at launch the bridge answers
+      // before the parser reaches <body>, and `observe(null)` throws.
+      observer.observe(document, {
         childList: true,
         subtree: true,
         attributes: true,
