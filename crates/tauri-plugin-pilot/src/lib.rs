@@ -29,6 +29,16 @@ pub(crate) mod webview;
 
 pub use error::Error;
 
+// Without debug assertions `init` is a no-op and none of the modules above are
+// compiled, so nothing names these two crates, and Cargo 1.100 reports them as
+// unused dependencies (#341). They cannot be dropped from the manifest: the
+// debug build needs both, and Cargo has no way to declare a dependency for
+// one profile only. Naming them here compiles nothing extra.
+#[cfg(all(feature = "press", not(all(any(unix, windows), debug_assertions))))]
+use enigo as _;
+#[cfg(not(all(any(unix, windows), debug_assertions)))]
+use tracing as _;
+
 #[cfg(all(any(unix, windows), debug_assertions))]
 pub(crate) const BRIDGE_JS: &str = concat!(
     include_str!("../js/vendor/html-to-image.iife.js"),

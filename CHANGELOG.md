@@ -39,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   constant; it now hashes the `Cargo.toml` files and carries the rustc build,
   as CI's does. The cache also stops saving `~/.cargo/bin/`, whose stale
   symlinks broke `cargo clippy` in CI (#94). [#342]
+- Building the plugin without debug assertions on Cargo 1.100 no longer warns
+  that `enigo` and `tracing` are unused dependencies. That build reduces the
+  plugin to a no-op `init`, so nothing named either crate; `lib.rs` now names
+  both there. Nothing more is compiled, and `--no-default-features` remains
+  the way to keep `enigo` out of a release build. [#341]
 
 ### Security
 
@@ -1705,5 +1710,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#332]: https://github.com/mpiton/tauri-pilot/issues/332
 [#338]: https://github.com/mpiton/tauri-pilot/pull/338
 [#340]: https://github.com/mpiton/tauri-pilot/issues/340
+[#341]: https://github.com/mpiton/tauri-pilot/issues/341
 [#342]: https://github.com/mpiton/tauri-pilot/issues/342
 [#344]: https://github.com/mpiton/tauri-pilot/issues/344
