@@ -33,19 +33,28 @@ jobs:
       # `scripts/release.sh` runs the same lints, on the releaser's toolchain,
       # before it creates the tag.
       - name: Install Rust stable
+        id: toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
 
+      # Same shape as the cache of CI's `check` job, under its own `release-`
+      # prefix. No `~/.cargo/bin/`: restoring it over the toolchain action
+      # brings back stale `rustup-init`-targeted symlinks that break
+      # `cargo clippy` (see #94). `Cargo.lock` is gitignored, so the key hashes
+      # the `Cargo.toml` files, and it carries the rustc build because
+      # `actions/cache` never overwrites a key: without it a release would
+      # restore a `target/` built by the previous stable.
       - name: Cache cargo
         uses: actions/cache@v6
         with:
           path: |
-            ~/.cargo/bin/
             ~/.cargo/registry/
             ~/.cargo/git/
             target/
-          key: release-${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: release-${{ runner.os }}-cargo-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('**/Cargo.toml') }}
+          restore-keys: |
+            release-${{ runner.os }}-cargo-${{ steps.toolchain.outputs.cachekey }}-
 
       - name: Extract version from tag
         id: version
