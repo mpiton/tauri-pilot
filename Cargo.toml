@@ -1,5 +1,7 @@
 [workspace]
-resolver = "2"
+# "3" prefers dependency versions whose `rust-version` fits ours, so a new
+# release that needs a newer compiler does not break the MSRV build.
+resolver = "3"
 members = ["crates/tauri-plugin-pilot", "crates/tauri-pilot-cli"]
 
 [workspace.package]

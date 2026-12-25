@@ -171,14 +171,17 @@ jobs:
         run: cargo fmt --all -- --check
 
   # `check` runs on stable, so nothing there proves the `rust-version` we
-  # publish. This job does: same newest dependencies as `check`, compiled with
-  # the MSRV itself. `minimal-versions` below also builds on the MSRV, but
-  # against the dependency floors, so it cannot see a new release of a
-  # dependency that needs a newer compiler than ours, which is what a fresh
-  # `cargo install` or `cargo add` resolves to. Same matrix as `check`: the
-  # platform-gated crates only compile on their own OS. When it fails on our
-  # code, an API newer than the MSRV slipped in: replace it, or raise
-  # `rust-version` deliberately.
+  # publish. This job does: same dependencies as `check`, compiled with the
+  # MSRV itself. `resolver = "3"` picks the newest versions whose own
+  # `rust-version` fits ours, so a dependency release that needs a newer
+  # compiler is skipped while an older one satisfies the manifests.
+  # `minimal-versions` below also builds on the MSRV, but against the floors of
+  # our direct dependencies. Same matrix as `check`: the platform-gated crates
+  # only compile on their own OS. When it fails on our code, an API newer than
+  # the MSRV slipped in: replace it, or raise `rust-version` deliberately. When
+  # it fails on a dependency, no version we accept supports the MSRV (or one
+  # understates its `rust-version`): widen or pin the requirement, or raise
+  # `rust-version`.
   msrv:
     name: MSRV
     needs: rust-version
@@ -222,9 +225,10 @@ jobs:
         run: cargo +${{ env.MSRV }} check --workspace --all-targets
 
   # `Cargo.lock` is gitignored, so `check` always resolves the newest versions
-  # and never sees the floors `Cargo.toml` declares. This job does: it resolves
-  # direct dependencies to the lowest versions the manifests allow, which is
-  # what a consumer with an old lockfile can end up with (#210, #221).
+  # that support the MSRV and never sees the floors `Cargo.toml` declares. This
+  # job does: it resolves direct dependencies to the lowest versions the
+  # manifests allow, which is what a consumer with an old lockfile can end up
+  # with (#210, #221).
   # Purely transitive crates stay at their newest, so a bad floor in a manifest
   # nothing of ours depends on directly cannot turn it red. A direct dependency
   # is not shielded, though: a new upstream release can fail against the floor

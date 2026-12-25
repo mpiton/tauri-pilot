@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The workspace uses `resolver = "3"`, so Cargo prefers dependency versions
+  that support the MSRV. `cargo-platform` 0.3.5, pulled in through `tauri`,
+  requires Rust 1.97 and broke the build on 1.95.0; Cargo now stays on 0.3.3.
+  `rust-version` does not move.
+
 ## [0.8.2] - 2026-11-29
 
 ### Changed
