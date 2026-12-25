@@ -14,6 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requires Rust 1.97 and broke the build on 1.95.0; Cargo now stays on 0.3.3.
   `rust-version` does not move.
 
+### Security
+
+- Clear the 11 packages `npm audit` flags in the docs lockfile, 5 of them
+  high: parse5 8.1.1 (from 7.3.0), postcss-selector-parser 7.2.1 (from 7.1.7),
+  domutils 4.1.2 (from 3.2.2) and css-what 8.1.0 (from 7.0.0). svgo 4.1.0
+  still asks for the affected css-select 6 and css-what 7, so
+  `docs/package.json` `overrides` force css-select 7 and css-what 8.1. Docs
+  only: the plugin and CLI crates are untouched.
+
 ## [0.8.2] - 2026-11-29
 
 ### Changed
