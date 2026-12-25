@@ -15,6 +15,8 @@
     "sharp": "^0.35.3"
   },
   "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
     "devalue": "^5.8.1"
   }
 }
